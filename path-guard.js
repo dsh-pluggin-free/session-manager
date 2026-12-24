@@ -57,12 +57,32 @@ export function isSafeSessionId(value) {
   return typeof value === 'string' && /^[A-Za-z0-9_-]{1,160}$/.test(value)
 }
 
+const WINDOWS_ABSOLUTE = /^(?:[A-Za-z]:[\\/]|\\\\)/
+
+function isWindowsAbsolute(value) {
+  return WINDOWS_ABSOLUTE.test(value)
+}
+
 /**
  * Is `candidate` a directory strictly inside `root`?
  * Both absolute paths in the host filesystem.
+ *
+ * The path style is chosen from the inputs instead of the host, so Windows
+ * paths are checked with win32 rules and POSIX paths with POSIX rules on
+ * every platform. Mixed absolute styles are rejected; relative paths keep
+ * the host's resolution.
  */
 export function isStrictlyInside(root, candidate) {
   if (typeof root !== 'string' || typeof candidate !== 'string') return false
-  const relative = path.relative(root, candidate)
-  return relative.length > 0 && !relative.startsWith('..') && !path.isAbsolute(relative)
+  let api = path
+  if (isWindowsAbsolute(root) || isWindowsAbsolute(candidate)) {
+    if (!isWindowsAbsolute(root) || !isWindowsAbsolute(candidate)) return false
+    api = path.win32
+  } else if (root.startsWith('/') || candidate.startsWith('/')) {
+    api = path.posix
+  }
+  const relative = api.relative(root, candidate)
+  if (relative.length === 0 || relative === '..') return false
+  if (relative.startsWith(`..${api.sep}`)) return false
+  return !api.isAbsolute(relative)
 }
