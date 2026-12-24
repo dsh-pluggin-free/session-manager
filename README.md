@@ -42,7 +42,7 @@
 - **批量整理很快**：在会话列表和回收站里都能多选，批量归档 / 批量彻底删除。
 - **侧栏更清爽**：会话列表可以一键折叠；回收站向下展开，自动让出空间。
 - **彻底删除有护栏**：只删除确认属于该会话的日志目录，校验路径、会话根目录和内存占用。
-- **开箱即用**：一个 GitHub 安装命令，无额外运行时依赖。
+- **开箱即用**：一个 GitHub 安装命令；插件本身无额外运行时依赖（DSH 安装插件需要 `pnpm`，见下方说明）。
 
 ---
 
@@ -87,6 +87,15 @@
 ---
 
 ## 📦 安装
+
+> **Linux / macOS 前置条件**：DSH 通过 PATH 中的 `pnpm` 安装插件。若安装时提示 `spawn pnpm ENOENT` 或 `pnpm was not found`，请先安装 pnpm，并重启 DSH 后重试：
+>
+> ```bash
+> corepack enable pnpm   # Node.js 自带 Corepack；也可以使用：npm install -g pnpm
+> pnpm --version
+> ```
+>
+> Windows 上的 DSH 桌面端通常已提供 pnpm；在 Linux 上通过 CLI 使用 DSH 时需要自行准备。
 
 ### 方式一：GitHub 直装（推荐）
 
@@ -230,6 +239,8 @@ npm test
 - 客户端多选 / 批量归档 / 批量彻底删除状态流转
 - 标题栏按钮注入、会话折叠、回收站向下展开与样式恢复（jsdom）
 
+CI 在 Windows 与 Linux 上运行同一套测试。
+
 ---
 
 ## ❓ FAQ
@@ -250,7 +261,7 @@ npm test
 不需要。插件只在本机读写 DSH 会话数据。
 
 **支持哪些平台？**  
-Windows / macOS / Linux 上只要能运行 DSH 即可；主要在 Windows + DSH 0.2.2-rc.1 实测。
+Windows / macOS / Linux 上只要能运行 DSH 即可；已在 Windows + DSH 0.2.2-rc.1 和 Linux + DSH 0.3.0-rc.4 实测。
 
 ---
 
@@ -290,7 +301,7 @@ If you use DeepSeek Harness every day, your sidebar eventually fills up with ses
 - **Clean up in batches** — multi-select works in both the active session list and the recycle bin.
 - **A calmer sidebar** — collapse the session list; open the recycle bin and it expands downward while the list makes room.
 - **Guarded permanent delete** — validates that the log path belongs to the session, lives under the session root, and is not held in memory.
-- **Install in one command** — no extra runtime dependencies.
+- **Install in one command** — the plugin has no extra runtime dependencies (DSH itself uses `pnpm` to install plugins; see below).
 
 ---
 
@@ -335,6 +346,15 @@ If you use DeepSeek Harness every day, your sidebar eventually fills up with ses
 ---
 
 ## 📦 Installation
+
+> **Linux / macOS prerequisite**: DSH installs plugins with `pnpm` from `PATH`. If installation reports `spawn pnpm ENOENT` or `pnpm was not found`, install pnpm, restart DSH, and retry:
+>
+> ```bash
+> corepack enable pnpm   # Corepack ships with Node.js; alternatively: npm install -g pnpm
+> pnpm --version
+> ```
+>
+> DSH Desktop on Windows usually provides pnpm; when using the DSH CLI on Linux, install it yourself first.
 
 ### GitHub install (recommended)
 
@@ -478,6 +498,8 @@ Coverage:
 - Client multi-select / batch archive / batch permanent delete state transitions
 - Header button injection, session collapse, downward recycle-bin layout and style restoration (jsdom)
 
+CI runs the same test suite on Windows and Linux.
+
 ---
 
 ## ❓ FAQ
@@ -498,7 +520,7 @@ On first run it reads `$DSH_HOME/sessions-manager-trash/index.json`, imports tho
 No. It only reads and writes local DSH session data.
 
 **Which platforms are supported?**  
-Windows, macOS and Linux wherever DSH runs. Primary testing: Windows with DSH 0.2.2-rc.1.
+Windows, macOS and Linux wherever DSH runs. Tested on Windows with DSH 0.2.2-rc.1 and Linux with DSH 0.3.0-rc.4.
 
 ---
 

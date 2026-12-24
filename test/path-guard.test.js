@@ -31,8 +31,27 @@ test('rejects unrelated paths and malformed ids', () => {
   assert.equal(isSafeSessionId('session/abc'), false)
 })
 
-test('containment requires a strict descendant', () => {
+test('containment requires a strict descendant on Windows paths', () => {
   assert.equal(isStrictlyInside('C:\\Users\\me\\.dsh\\sessions', 'C:\\Users\\me\\.dsh\\sessions\\p\\session-abc'), true)
   assert.equal(isStrictlyInside('C:\\Users\\me\\.dsh\\sessions', 'C:\\Users\\me\\.dsh\\sessions'), false)
   assert.equal(isStrictlyInside('C:\\Users\\me\\.dsh\\sessions', 'C:\\Users\\me\\.dsh\\other\\session-abc'), false)
+  assert.equal(isStrictlyInside('C:\\Users\\me\\.dsh\\sessions', 'C:\\Users\\me\\.dsh\\sessions-other\\session-abc'), false)
+  assert.equal(isStrictlyInside('C:\\Users\\me\\.dsh\\sessions', 'C:\\Users\\me\\.dsh\\sessions\\..data\\session-abc'), true)
+})
+
+test('containment requires a strict descendant on POSIX paths', () => {
+  assert.equal(isStrictlyInside('/home/me/.dsh/sessions', '/home/me/.dsh/sessions/project/session-abc'), true)
+  assert.equal(isStrictlyInside('/home/me/.dsh/sessions', '/home/me/.dsh/sessions'), false)
+  assert.equal(isStrictlyInside('/home/me/.dsh/sessions', '/home/me/.dsh/other/session-abc'), false)
+  assert.equal(isStrictlyInside('/home/me/.dsh/sessions', '/home/me/.dsh/sessions-other/session-abc'), false)
+  assert.equal(isStrictlyInside('/home/me/.dsh/sessions', '/home/me/.dsh/sessions/..data/session-abc'), true)
+})
+
+test('containment rejects mixed path styles and unrelated relative paths', () => {
+  assert.equal(isStrictlyInside('sessions', '/home/me/.dsh/sessions/project/session-abc'), false)
+  assert.equal(isStrictlyInside('/home/me/.dsh/sessions', 'project/session-abc'), false)
+  assert.equal(isStrictlyInside('C:\\Users\\me\\.dsh\\sessions', '/home/me/.dsh/sessions/project/session-abc'), false)
+  assert.equal(isStrictlyInside('/home/me/.dsh/sessions', 'C:\\Users\\me\\.dsh\\sessions\\project\\session-abc'), false)
+  assert.equal(isStrictlyInside('/home/me/.dsh/sessions', '/home/me/.dsh/sessions/../../other/session-abc'), false)
+  assert.equal(isStrictlyInside('sessions', 'sessions/project/session-abc'), true)
 })
